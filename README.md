@@ -1,336 +1,81 @@
-import java.sql.*;
-import java.util.Scanner;
+ # 🏥 Hospital Management System
 
-public class HospitalManagementSystem {
+A **Java Console-Based Hospital Management System** built using **JDBC** and **MySQL**. This project allows users to manage patients, doctors, and appointments through a simple menu-driven interface.
 
-    // Database Details
-    static final String URL = "jdbc:mysql://localhost:3306/hospital_db";
-    static final String USER = "root";
-    static final String PASSWORD = "root";
+---
 
-    static Connection con;
-    static Scanner sc = new Scanner(System.in);
+## 📌 Features
 
-    // Main Method
-    public static void main(String[] args) {
+- 👤 Add Patient
+- 📋 View Patients
+- 👨‍⚕️ Add Doctor
+- 🩺 View Doctors
+- 📅 Book Appointment
+- 📖 View Appointments
+- ❌ Delete Patient
+- 🔗 JDBC Connectivity
+- 🗄️ MySQL Database Integration
 
-        try {
-            // Load JDBC Driver
-            Class.forName("com.mysql.cj.jdbc.Driver");
+---
 
-            // Establish Connection
-            con = DriverManager.getConnection(URL, USER, PASSWORD);
+## 🛠️ Technologies Used
 
-            System.out.println("====================================");
-            System.out.println(" HOSPITAL MANAGEMENT SYSTEM ");
-            System.out.println("====================================");
+- Java
+- JDBC (Java Database Connectivity)
+- MySQL
+- MySQL Connector/J
+- IntelliJ IDEA / Eclipse / VS Code
 
-            while (true) {
+---
 
-                System.out.println("\n1. Add Patient");
-                System.out.println("2. View Patients");
-                System.out.println("3. Add Doctor");
-                System.out.println("4. View Doctors");
-                System.out.println("5. Book Appointment");
-                System.out.println("6. View Appointments");
-                System.out.println("7. Delete Patient");
-                System.out.println("8. Exit");
+## 📂 Project Structure
 
-                System.out.print("\nEnter Your Choice: ");
-                int choice = sc.nextInt();
+```
+HospitalManagementSystem/
+│
+├── HospitalManagementSystem.java
+├── mysql-connector-j.jar
+├── README.md
+```
 
-                switch (choice) {
+---
 
-                    case 1:
-                        addPatient();
-                        break;
+## 🗃️ Database Setup
 
-                    case 2:
-                        viewPatients();
-                        break;
+### Step 1: Create Database
 
-                    case 3:
-                        addDoctor();
-                        break;
-
-                    case 4:
-                        viewDoctors();
-                        break;
-
-                    case 5:
-                        bookAppointment();
-                        break;
-
-                    case 6:
-                        viewAppointments();
-                        break;
-
-                    case 7:
-                        deletePatient();
-                        break;
-
-                    case 8:
-                        System.out.println("Thank You!");
-                        con.close();
-                        System.exit(0);
-
-                    default:
-                        System.out.println("Invalid Choice!");
-                }
-            }
-
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-
-    // Add Patient
-    public static void addPatient() {
-
-        try {
-
-            sc.nextLine();
-
-            System.out.print("Enter Patient Name: ");
-            String name = sc.nextLine();
-
-            System.out.print("Enter Age: ");
-            int age = sc.nextInt();
-
-            sc.nextLine();
-
-            System.out.print("Enter Disease: ");
-            String disease = sc.nextLine();
-
-            String query = "INSERT INTO patients(name, age, disease) VALUES(?,?,?)";
-
-            PreparedStatement ps = con.prepareStatement(query);
-
-            ps.setString(1, name);
-            ps.setInt(2, age);
-            ps.setString(3, disease);
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-                System.out.println("Patient Added Successfully!");
-            }
-
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-
-    // View Patients
-    public static void viewPatients() {
-
-        try {
-
-            String query = "SELECT * FROM patients";
-
-            Statement st = con.createStatement();
-
-            ResultSet rs = st.executeQuery(query);
-
-            System.out.println("\n--------------------------------------");
-            System.out.println("PATIENT RECORDS");
-            System.out.println("--------------------------------------");
-
-            while (rs.next()) {
-
-                System.out.println(
-                        "ID: " + rs.getInt("id") +
-                        " | Name: " + rs.getString("name") +
-                        " | Age: " + rs.getInt("age") +
-                        " | Disease: " + rs.getString("disease")
-                );
-            }
-
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-
-    // Add Doctor
-    public static void addDoctor() {
-
-        try {
-
-            sc.nextLine();
-
-            System.out.print("Enter Doctor Name: ");
-            String name = sc.nextLine();
-
-            System.out.print("Enter Specialization: ");
-            String specialization = sc.nextLine();
-
-            String query = "INSERT INTO doctors(name, specialization) VALUES(?,?)";
-
-            PreparedStatement ps = con.prepareStatement(query);
-
-            ps.setString(1, name);
-            ps.setString(2, specialization);
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-                System.out.println("Doctor Added Successfully!");
-            }
-
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-
-    // View Doctors
-    public static void viewDoctors() {
-
-        try {
-
-            String query = "SELECT * FROM doctors";
-
-            Statement st = con.createStatement();
-
-            ResultSet rs = st.executeQuery(query);
-
-            System.out.println("\n--------------------------------------");
-            System.out.println("DOCTOR RECORDS");
-            System.out.println("--------------------------------------");
-
-            while (rs.next()) {
-
-                System.out.println(
-                        "ID: " + rs.getInt("id") +
-                        " | Name: " + rs.getString("name") +
-                        " | Specialization: " + rs.getString("specialization")
-                );
-            }
-
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-
-    // Book Appointment
-    public static void bookAppointment() {
-
-        try {
-
-            System.out.print("Enter Patient ID: ");
-            int patientId = sc.nextInt();
-
-            System.out.print("Enter Doctor ID: ");
-            int doctorId = sc.nextInt();
-
-            sc.nextLine();
-
-            System.out.print("Enter Appointment Date (YYYY-MM-DD): ");
-            String date = sc.nextLine();
-
-            String query =
-                    "INSERT INTO appointments(patient_id, doctor_id, appointment_date) VALUES(?,?,?)";
-
-            PreparedStatement ps = con.prepareStatement(query);
-
-            ps.setInt(1, patientId);
-            ps.setInt(2, doctorId);
-            ps.setString(3, date);
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-                System.out.println("Appointment Booked Successfully!");
-            }
-
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-
-    // View Appointments
-    public static void viewAppointments() {
-
-        try {
-
-            String query =
-                    "SELECT a.id, p.name AS patient_name, d.name AS doctor_name, a.appointment_date " +
-                    "FROM appointments a " +
-                    "JOIN patients p ON a.patient_id = p.id " +
-                    "JOIN doctors d ON a.doctor_id = d.id";
-
-            Statement st = con.createStatement();
-
-            ResultSet rs = st.executeQuery(query);
-
-            System.out.println("\n--------------------------------------");
-            System.out.println("APPOINTMENT RECORDS");
-            System.out.println("--------------------------------------");
-
-            while (rs.next()) {
-
-                System.out.println(
-                        "Appointment ID: " + rs.getInt("id") +
-                        " | Patient: " + rs.getString("patient_name") +
-                        " | Doctor: " + rs.getString("doctor_name") +
-                        " | Date: " + rs.getString("appointment_date")
-                );
-            }
-
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-
-    // Delete Patient
-    public static void deletePatient() {
-
-        try {
-
-            System.out.print("Enter Patient ID to Delete: ");
-            int id = sc.nextInt();
-
-            String query = "DELETE FROM patients WHERE id=?";
-
-            PreparedStatement ps = con.prepareStatement(query);
-
-            ps.setInt(1, id);
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-                System.out.println("Patient Deleted Successfully!");
-            } else {
-                System.out.println("Patient Not Found!");
-            }
-
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-}
-
-/*
-========================================================
-MYSQL DATABASE SETUP
-========================================================
-
+```sql
 CREATE DATABASE hospital_db;
 
 USE hospital_db;
+```
 
+### Step 2: Create Tables
+
+#### Patients Table
+
+```sql
 CREATE TABLE patients(
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100),
     age INT,
     disease VARCHAR(100)
 );
+```
 
+#### Doctors Table
+
+```sql
 CREATE TABLE doctors(
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100),
     specialization VARCHAR(100)
 );
+```
 
+#### Appointments Table
+
+```sql
 CREATE TABLE appointments(
     id INT PRIMARY KEY AUTO_INCREMENT,
     patient_id INT,
@@ -339,29 +84,137 @@ CREATE TABLE appointments(
     FOREIGN KEY(patient_id) REFERENCES patients(id),
     FOREIGN KEY(doctor_id) REFERENCES doctors(id)
 );
+```
 
-========================================================
-JDBC DRIVER
-========================================================
+---
 
-Download MySQL JDBC Driver:
-mysql-connector-j.jar
+## ⚙️ Configure Database Connection
 
-Add it to your project libraries.
+Update the following variables in `HospitalManagementSystem.java` according to your MySQL configuration.
 
-========================================================
-FEATURES
-========================================================
+```java
+static final String URL = "jdbc:mysql://localhost:3306/hospital_db";
+static final String USER = "root";
+static final String PASSWORD = "root";
+```
 
-✔ Add Patient
-✔ View Patients
-✔ Add Doctor
-✔ View Doctors
-✔ Book Appointment
-✔ View Appointments
-✔ Delete Patient
-✔ JDBC Connectivity
-✔ MySQL Database Integration
+---
 
-========================================================
-*/
+## 📥 JDBC Driver
+
+Download the **MySQL Connector/J** driver.
+
+- Download: https://dev.mysql.com/downloads/connector/j/
+
+Add the JAR file to your project's build path or libraries.
+
+---
+
+## ▶️ How to Run
+
+1. Clone the repository.
+
+```bash
+git clone https://github.com/your-username/HospitalManagementSystem.git
+```
+
+2. Open the project in your preferred Java IDE.
+
+3. Add the MySQL JDBC Driver (`mysql-connector-j.jar`).
+
+4. Create the MySQL database and tables.
+
+5. Update database credentials in the Java file.
+
+6. Compile and run:
+
+```bash
+javac HospitalManagementSystem.java
+java HospitalManagementSystem
+```
+
+---
+
+## 📸 Sample Menu
+
+```
+====================================
+ HOSPITAL MANAGEMENT SYSTEM
+====================================
+
+1. Add Patient
+2. View Patients
+3. Add Doctor
+4. View Doctors
+5. Book Appointment
+6. View Appointments
+7. Delete Patient
+8. Exit
+```
+
+---
+
+## 📋 Sample Output
+
+```
+Enter Patient Name: John Doe
+Enter Age: 30
+Enter Disease: Fever
+
+Patient Added Successfully!
+```
+
+---
+
+## 🚀 Future Enhancements
+
+- Update Patient Details
+- Update Doctor Details
+- Delete Doctor
+- Cancel Appointment
+- Search Patient by ID
+- Search Doctor by Name
+- Login Authentication
+- Billing Module
+- GUI using Java Swing or JavaFX
+- Spring Boot REST API Version
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome!
+
+1. Fork the repository.
+2. Create a new branch.
+
+```bash
+git checkout -b feature-name
+```
+
+3. Commit your changes.
+
+```bash
+git commit -m "Add new feature"
+```
+
+4. Push the branch.
+
+```bash
+git push origin feature-name
+```
+
+5. Open a Pull Request.
+
+---
+
+## 👨‍💻 Author
+
+**Madhvendra Pandey*
+
+---
+ 
+
+---
+
+⭐ If you found this project helpful, consider giving it a **star** on GitHub!
